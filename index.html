@@ -795,11 +795,25 @@
   }
 
   // ── FINALIZAR ────────────────────────────────────
+  // Idade em anos a partir de uma data ISO (aaaa-mm-dd); '' se vazia/inválida
+  function calcIdade(dataISO) {
+    if (!dataISO) return '';
+    const p = dataISO.split('-');
+    if (p.length !== 3) return '';
+    const nasc = new Date(+p[0], +p[1] - 1, +p[2]);
+    if (isNaN(nasc)) return '';
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - nasc.getFullYear();
+    if (hoje.getMonth() < nasc.getMonth() || (hoje.getMonth() === nasc.getMonth() && hoje.getDate() < nasc.getDate())) idade--;
+    return idade >= 0 ? String(idade) : '';
+  }
+
   async function finalizar() {
     if (!validateStep3()) return;
 
     const btn = document.getElementById('btnFinalizar');
     btn.disabled = true; btn.textContent = 'Salvando...';
+    try {
 
     // Coleta Cadastro
     const nome      = document.getElementById('nome').value.trim();
@@ -816,7 +830,7 @@
     const plano     = Array.from(document.querySelectorAll('.checkboxes input:checked')).map(cb => cb.value).join(', ') || 'Não informado';
     const ehMenor   = document.getElementById('ehMenor').checked;
     const resp_nome   = document.getElementById('resp_nome').value.trim();
-    const resp_idade  = document.getElementById('resp_idade').value.trim();
+    const resp_idade  = calcIdade(document.getElementById('resp_nascimento').value);
     const resp_cpf    = document.getElementById('resp_cpf').value.trim();
     const resp_cel    = document.getElementById('resp_celular').value.trim();
     const resp_parent = document.getElementById('resp_parentesco').value;
@@ -940,9 +954,10 @@ Fumante: ${anaData.fumante||'-'}${anaData.obs ? `\nObs: ${anaData.obs}` : ''}`;
 
     showStep(4);
     window.open(waUrl, '_blank');
-
-    btn.disabled = false;
-    btn.textContent = 'Concluir e Enviar';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Concluir e Enviar';
+    }
   }
 
   // ── REINICIAR ────────────────────────────────────
